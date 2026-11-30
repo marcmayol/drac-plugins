@@ -133,8 +133,9 @@ static REGLAS: LazyLock<Reglas> = LazyLock::new(|| Reglas {
     // A lone «clave» is normal; what gives it away is piling them up in one paragraph.
     enfasis: re(&plantilla("{B}(?:fundamental(?:es)?|crucial(?:es)?|claves?){E}")),
     // Without a dictionary, two of the three have to look like adjectives.
-    trio: re(&plantilla(r"{B}(\p{L}{4,}), (\p{L}{4,}) (?:y|e) (\p{L}{4,}){E}")),
-    adjetivo: re(r"^(?:r[aá]pid[oa]s?|sencill[oa]s?|f[aá]cil(?:es)?|simples?|eficaz|eficaces|eficientes?|potentes?|robust[oa]s?|[aá]gil(?:es)?|modern[oa]s?|limpi[oa]s?|clar[oa]s?|segur[oa]s?|barat[oa]s?|liger[oa]s?|precis[oa]s?|complet[oa]s?|elegantes?|inteligentes?|innovador(?:a|es|as)?|[uú]til(?:es)?|nuev[oa]s?|direct[oa]s?|\p{L}*(?:iv[oa]s?|bles?|os[oa]s?|ic[oa]s?))$"),
+    // Also without «y» («claro, directo, sin rodeos»).
+    trio: re(&plantilla(r"{B}(\p{L}{4,}), (\p{L}{4,})(?:,? (?:y|e) |, )(\p{L}{3,}){E}")),
+    adjetivo: re(r"^(?:r[aá]pid[oa]s?|sencill[oa]s?|f[aá]cil(?:es)?|simples?|eficaz|eficaces|eficientes?|potentes?|robust[oa]s?|[aá]gil(?:es)?|modern[oa]s?|limpi[oa]s?|clar[oa]s?|segur[oa]s?|barat[oa]s?|liger[oa]s?|precis[oa]s?|complet[oa]s?|elegantes?|inteligentes?|innovador(?:a|es|as)?|[uú]til(?:es)?|nuev[oa]s?|direct[oa]s?|cercan[oa]s?|human[oa]s?|honest[oa]s?|reales|real|c[aá]lid[oa]s?|transparentes?|c[oó]mod[oa]s?|profesionales?|\p{L}*(?:iv[oa]s?|bles?|os[oa]s?|ic[oa]s?|[ai]d[oa]s?))$"),
     raya: re(&plantilla("—|{s}–{s}")),
     hashtag: re(&plantilla("{B}#{W}+")),
     url: re(&plantilla("(?i)https?://{S}+")),

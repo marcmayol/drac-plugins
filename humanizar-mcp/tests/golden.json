@@ -1949,5 +1949,129 @@
    }
   },
   "reglas": []
+ },
+ {
+  "entrada": "Un equipo cercano, humano y comprometido.",
+  "salida": {
+   "texto": "Un equipo cercano, humano y comprometido.",
+   "cambiado": false,
+   "arreglos": [],
+   "avisos": [
+    "tres adjetivos seguidos: quédate con el que importa"
+   ],
+   "puntos": 43,
+   "pruebas": {
+    "ritmo": 100,
+    "concreción": 100,
+    "relleno": 0,
+    "huella": 100,
+    "voz": 60
+   }
+  },
+  "reglas": [
+   "tres adjetivos seguidos"
+  ]
+ },
+ {
+  "entrada": "Un servicio cercano, honesto y real.",
+  "salida": {
+   "texto": "Un servicio cercano, honesto y real.",
+   "cambiado": false,
+   "arreglos": [],
+   "avisos": [
+    "tres adjetivos seguidos: quédate con el que importa"
+   ],
+   "puntos": 43,
+   "pruebas": {
+    "ritmo": 100,
+    "concreción": 100,
+    "relleno": 0,
+    "huella": 100,
+    "voz": 60
+   }
+  },
+  "reglas": [
+   "tres adjetivos seguidos"
+  ]
+ },
+ {
+  "entrada": "Es claro, directo, sin rodeos.",
+  "salida": {
+   "texto": "Es claro, directo, sin rodeos.",
+   "cambiado": false,
+   "arreglos": [],
+   "avisos": [
+    "tres adjetivos seguidos: quédate con el que importa"
+   ],
+   "puntos": 43,
+   "pruebas": {
+    "ritmo": 100,
+    "concreción": 100,
+    "relleno": 0,
+    "huella": 100,
+    "voz": 60
+   }
+  },
+  "reglas": [
+   "tres adjetivos seguidos"
+  ]
+ },
+ {
+  "entrada": "Una app rápida, sencilla, y gratis.",
+  "salida": {
+   "texto": "Una app rápida, sencilla, y gratis.",
+   "cambiado": false,
+   "arreglos": [],
+   "avisos": [
+    "tres adjetivos seguidos: quédate con el que importa"
+   ],
+   "puntos": 43,
+   "pruebas": {
+    "ritmo": 100,
+    "concreción": 100,
+    "relleno": 0,
+    "huella": 100,
+    "voz": 60
+   }
+  },
+  "reglas": [
+   "tres adjetivos seguidos"
+  ]
+ },
+ {
+  "entrada": "Fui a Madrid, Barcelona, Valencia y Sevilla.",
+  "salida": {
+   "texto": "Fui a Madrid, Barcelona, Valencia y Sevilla.",
+   "cambiado": false,
+   "arreglos": [],
+   "avisos": [],
+   "puntos": 79,
+   "pruebas": {
+    "ritmo": 100,
+    "concreción": 100,
+    "relleno": 100,
+    "huella": 100,
+    "voz": 60
+   }
+  },
+  "reglas": []
+ },
+ {
+  "entrada": "Mira el mercado, los precios y el resto.",
+  "salida": {
+   "texto": "Mira el mercado, los precios y el resto.",
+   "cambiado": false,
+   "arreglos": [],
+   "avisos": [],
+   "puntos": 79,
+   "pruebas": {
+    "ritmo": 100,
+    "concreción": 100,
+    "relleno": 100,
+    "huella": 100,
+    "voz": 60
+   }
+  },
+  "reglas": []
  }
 ]

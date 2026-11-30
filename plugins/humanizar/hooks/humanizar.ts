@@ -109,8 +109,9 @@ const ESTRUCTURAS: Array<[RegExp, string]> = [
 const ENFASIS = new RegExp(`${B}(?:fundamental(?:es)?|crucial(?:es)?|claves?)${E}`, 'gu')
 // «Rápido, eficaz e intuitivo». Sin diccionario no se sabe qué es un adjetivo: basta con que
 // lo parezcan dos de los tres, para no saltar con «fotos, vídeos y audios».
-const TRIO = new RegExp(`${B}(\\p{L}{4,}), (\\p{L}{4,}) (?:y|e) (\\p{L}{4,})${E}`, 'gu')
-const ADJETIVO = new RegExp('^(?:r[aá]pid[oa]s?|sencill[oa]s?|f[aá]cil(?:es)?|simples?|eficaz|eficaces|eficientes?|potentes?|robust[oa]s?|[aá]gil(?:es)?|modern[oa]s?|limpi[oa]s?|clar[oa]s?|segur[oa]s?|barat[oa]s?|liger[oa]s?|precis[oa]s?|complet[oa]s?|elegantes?|inteligentes?|innovador(?:a|es|as)?|[uú]til(?:es)?|nuev[oa]s?|direct[oa]s?|\\p{L}*(?:iv[oa]s?|bles?|os[oa]s?|ic[oa]s?))$', 'u')
+// También sin «y» («claro, directo, sin rodeos»): basta con que los dos primeros lo parezcan.
+const TRIO = new RegExp(`${B}(\\p{L}{4,}), (\\p{L}{4,})(?:,? (?:y|e) |, )(\\p{L}{3,})${E}`, 'gu')
+const ADJETIVO = new RegExp('^(?:r[aá]pid[oa]s?|sencill[oa]s?|f[aá]cil(?:es)?|simples?|eficaz|eficaces|eficientes?|potentes?|robust[oa]s?|[aá]gil(?:es)?|modern[oa]s?|limpi[oa]s?|clar[oa]s?|segur[oa]s?|barat[oa]s?|liger[oa]s?|precis[oa]s?|complet[oa]s?|elegantes?|inteligentes?|innovador(?:a|es|as)?|[uú]til(?:es)?|nuev[oa]s?|direct[oa]s?|cercan[oa]s?|human[oa]s?|honest[oa]s?|reales|real|c[aá]lid[oa]s?|transparentes?|c[oó]mod[oa]s?|profesionales?|\\p{L}*(?:iv[oa]s?|bles?|os[oa]s?|ic[oa]s?|[ai]d[oa]s?))$', 'u')
 const RAYA = /—|\s–\s/gu
 const HASHTAG = new RegExp(`(?<!${W})#${W}+`, 'gu')
 const EMOJI = /[\u{1f300}-\u{1faff}\u2600-\u27bf\u{1f000}-\u{1f2ff}]/gu
