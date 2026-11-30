@@ -62,6 +62,10 @@ test('las señales nuevas saltan todas', () => {
     ['Uso Claude —un modelo— y ya.', '2 raya(s)'],
     ['Es crucial y clave para mí.', 'juntas en un párrafo'],
     ['Un Claude rápido, eficaz e intuitivo.', 'tres adjetivos'],
+    ['Un equipo cercano, humano y comprometido.', 'tres adjetivos'],
+    ['Un servicio cercano, honesto y real.', 'tres adjetivos'],
+    ['Es claro, directo, sin rodeos.', 'tres adjetivos'],
+    ['Una app rápida, sencilla, y gratis.', 'tres adjetivos'],
   ]
   for (const [texto, aviso] of casos) expect(revisar(texto).avisos.join(' ')).toContain(aviso)
 })
@@ -72,6 +76,8 @@ test('lo que se parece pero no es una señal no salta', () => {
   expect(avisos('La clave API va aquí.\n\nY es una decisión crucial.')).not.toContain('juntas')
   expect(avisos('Funciona en Windows, Linux y Mac.')).not.toContain('adjetivos')
   expect(avisos('Guardo fotos, vídeos y audios.')).not.toContain('adjetivos')
+  expect(avisos('Fui a Madrid, Barcelona, Valencia y Sevilla.')).not.toContain('adjetivos')
+  expect(avisos('Mira el mercado, los precios y el resto.')).not.toContain('adjetivos')
   expect(avisos('Del 10–20 de mayo.')).not.toContain('raya')
 })
 
