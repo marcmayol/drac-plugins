@@ -1,0 +1,13 @@
+{
+  "name": "clickable-paths",
+  "version": "0.1.0",
+  "description": "File paths and URLs in Claude's replies become real links: Ctrl+click (Cmd+click on macOS) opens the file, document, video or page with its own app, instead of copying the path by hand.",
+  "author": {
+    "name": "Marc Mayol",
+    "url": "https://github.com/marcmayol"
+  },
+  "homepage": "https://github.com/marcmayol/drac-plugins",
+  "repository": "https://github.com/marcmayol/drac-plugins",
+  "license": "MIT",
+  "keywords": ["links", "paths", "files", "osc8", "terminal", "mod"]
+}

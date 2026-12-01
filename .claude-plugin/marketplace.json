@@ -5,7 +5,7 @@
     "url": "https://github.com/marcmayol"
   },
   "metadata": {
-    "description": "Claude Code plugins and mods by Marc Mayol: Meter for Claude Code, your plan usage (5h, 7d and an estimated month) at the bottom right; Context Bar, the context window filling up towards auto-compact; Agent Names, subagents named \"Project: task\"; Creality Print, slice and run Creality printers from Claude Code; Humanizar, clean and score Spanish text so it doesn't read like AI; verify-seo-for-agents, check whether a website is ready for AI agents; Omoikane, long-term memory with automatic recall; Aloud, your agent's replies read out loud, locally."
+    "description": "Claude Code plugins and mods by Marc Mayol: Meter for Claude Code, your plan usage (5h, 7d and an estimated month) at the bottom right; Context Bar, the context window filling up towards auto-compact; Clickable Paths, Ctrl+click a path in a reply to open the file; Agent Names, subagents named \"Project: task\"; Creality Print, slice and run Creality printers from Claude Code; Humanizar, clean and score Spanish text so it doesn't read like AI; verify-seo-for-agents, check whether a website is ready for AI agents; Omoikane, long-term memory with automatic recall; Aloud, your agent's replies read out loud, locally."
   },
   "plugins": [
     {
@@ -19,6 +19,13 @@
       "name": "context-bar",
       "source": "./plugins/context-bar",
       "description": "The session's context window as a bar in the footer, with a mark where auto-compact kicks in: green, amber as it nears the compact, red right before it.",
+      "version": "0.1.0",
+      "category": "productivity"
+    },
+    {
+      "name": "clickable-paths",
+      "source": "./plugins/clickable-paths",
+      "description": "File paths and URLs in Claude's replies become real links: Ctrl+click (Cmd+click on macOS) opens the file, document, video or page with its own app.",
       "version": "0.1.0",
       "category": "productivity"
     },
