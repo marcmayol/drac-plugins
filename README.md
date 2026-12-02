@@ -1,5 +1,7 @@
 # Drac Plugins
 
+![drac: a red dragon coiled around a network of AI agents](assets/social-preview.png)
+
 **English** · [Español](README.es.md)
 
 Claude Code plugins and mods by [Marc Mayol](https://github.com/marcmayol), in one marketplace.
