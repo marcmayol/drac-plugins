@@ -11,7 +11,7 @@ Un mod de Claude Code que convierte en enlaces las rutas de archivo y las URL de
 
 Qué se convierte en enlace:
 
-- Las rutas absolutas, con comillas invertidas o sin ellas: `C:\Users\tu\demo.mp4`, `D:/videos/demo.mp4`, `/home/tu/notas.md`, `~/notas.md`.
+- Las rutas absolutas, con comillas invertidas o sin ellas: `C:\Users\tu\demo.mp4`, `D:/videos/demo.mp4`, `/home/tu/notas.md`, `/Users/tu/notas.md`, `~/notas.md`. Una ruta Unix suelta necesita dos tramos (`/etc/hosts`), así que `/help` sigue siendo texto.
 - Las rutas relativas entre comillas invertidas, a partir de la carpeta de la sesión: `src/app/main.ts:42` abre `src/app/main.ts`.
 - Los enlaces markdown que apuntan a una ruta: `[el informe](C:\Informes\t4.docx)`.
 - Las URL.
@@ -28,6 +28,8 @@ Los bloques de código no se tocan, ni el texto que no lleva rutas.
 ## Requisitos
 
 Un terminal que abra enlaces OSC 8: Windows Terminal, el terminal de VS Code, iTerm2, Ghostty, WezTerm o kitty. No hay que instalar nada más.
+
+Terminal.app, el de macOS, no dibuja enlaces OSC 8. Allí Claude Code escribe la dirección detrás de la ruta, `/etc/hosts (file:///etc/hosts)`, y Terminal.app la abre con Cmd+doble clic o con clic derecho y «Abrir URL».
 
 ## Cómo funciona
 

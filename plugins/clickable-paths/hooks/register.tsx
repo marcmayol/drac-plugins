@@ -10,7 +10,8 @@ const IS_URL = /^(https?|file):\/\/\S+$/i
 const IS_ABS = new RegExp(String.raw`^${ABS}[^\r\n<>"|*?]*${LINE}$`)
 const IS_REL = new RegExp(String.raw`^${REL}${LINE}$`)
 // Outside code spans only absolute paths without spaces count, so plain prose is left alone.
-const BARE_ABS = /(^|[\s("'«])((?:[A-Za-z]:[\\/]|~[\\/])[^\s<>"'`|*?»)\]]*[^\s<>"'`|*?»)\].,;:!?])/g
+// A Unix one (/etc/hosts, /Users/marc/a.mp4) needs two segments, so /help or a lone «/» stays text.
+const BARE_ABS = /(^|[\s("'«])((?:[A-Za-z]:[\\/]|~[\\/]|\/(?=[^\s/<>"'`|*?»)\]]+\/[^\s/<>"'`|*?»)\].,;:!?]))[^\s<>"'`|*?»)\]]*[^\s<>"'`|*?»)\].,;:!?])/g
 const BARE_URL = /(^|[\s(«])(https?:\/\/[^\s<>`»)\]]*[^\s<>`»)\].,;:!?'"])/g
 const MD_LINK = /\]\(([^)\s]+)\)/g
 const BACKSLASH = String.fromCharCode(92)
@@ -98,7 +99,7 @@ export const register: Register = on => {
     return next(e)
   })
 
-  // Paths and URLs become real (OSC 8) links: Ctrl+click opens them.
+  // Paths and URLs become real (OSC 8) links: Ctrl+click (Cmd+click on macOS) opens them.
   on('ui.render', { component: 'AssistantMessage' }, async ($, e, next) => {
     if (e.surface !== 'terminal') return next(e)
     await prepare($).catch(() => undefined)

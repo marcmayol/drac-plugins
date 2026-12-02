@@ -1,6 +1,6 @@
 {
   "name": "clickable-paths",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "File paths and URLs in Claude's replies become real links: Ctrl+click (Cmd+click on macOS) opens the file, document, video or page with its own app, instead of copying the path by hand.",
   "author": {
     "name": "Marc Mayol",

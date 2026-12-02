@@ -23,3 +23,18 @@ test('paths and URLs become links; fenced code is left alone', () => {
 test('text without paths is unchanged', () => {
   expect(linkify('Hola, ya está hecho.', 'C:', 'C:')).toBe('Hola, ya está hecho.')
 })
+
+test('macOS: bare Unix paths, ~/ and spaces; slash commands and y/o stay text', () => {
+  const text = [
+    'Abre /etc/hosts o /Users/marc/Movies/demo.mp4, y también ~/Documents/nota.md.',
+    'Informe en `/Users/marc/Informe final.docx` y `docs/guia.md:3`.',
+    'Usa /help y/o /plugins, o https://example.com/a/b.',
+  ].join('\n')
+  const out = linkify(text, '/Users/marc/proyecto', '/Users/marc')
+  expect(out).toContain('[/etc/hosts](file:///etc/hosts)')
+  expect(out).toContain('[/Users/marc/Movies/demo.mp4](file:///Users/marc/Movies/demo.mp4),')
+  expect(out).toContain('](file:///Users/marc/Documents/nota.md).')
+  expect(out).toContain('[`/Users/marc/Informe final.docx`](file:///Users/marc/Informe%20final.docx)')
+  expect(out).toContain('[`docs/guia.md:3`](file:///Users/marc/proyecto/docs/guia.md)')
+  expect(out).toContain('Usa /help y/o /plugins, o [https://example.com/a/b](https://example.com/a/b).')
+})
