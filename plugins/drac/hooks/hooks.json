@@ -1,0 +1,4 @@
+{
+  "description": "Drac: installs the drac binary on first use and serves its tools (comprobar, compilar, ejecutar, formatear, declarar)",
+  "modules": ["./drac.ts"]
+}

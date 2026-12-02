@@ -5,7 +5,7 @@
     "url": "https://github.com/marcmayol"
   },
   "metadata": {
-    "description": "Claude Code plugins and mods by Marc Mayol: Meter for Claude Code, your plan usage (5h, 7d and an estimated month) at the bottom right; Context Bar, the context window filling up towards auto-compact; Clickable Paths, Ctrl+click a path in a reply to open the file; Agent Names, subagents named \"Project: task\"; Creality Print, slice and run Creality printers from Claude Code; Humanizar, clean and score Spanish text so it doesn't read like AI; verify-seo-for-agents, check whether a website is ready for AI agents; Omoikane, long-term memory with automatic recall; Aloud, your agent's replies read out loud, locally."
+    "description": "Claude Code plugins and mods by Marc Mayol: Meter for Claude Code, your plan usage (5h, 7d and an estimated month) at the bottom right; Context Bar, the context window filling up towards auto-compact; Clickable Paths, Ctrl+click a path in a reply to open the file; Agent Names, subagents named \"Project: task\"; Creality Print, slice and run Creality printers from Claude Code; Humanizar, clean and score Spanish text so it doesn't read like AI; verify-seo-for-agents, check whether a website is ready for AI agents; Omoikane, long-term memory with automatic recall; Aloud, your agent's replies read out loud, locally; Drac, write the typed language that compiles to PHP."
   },
   "plugins": [
     {
@@ -71,6 +71,13 @@
       },
       "description": "Reads Claude's replies out loud, locally and in Spanish, so you can walk away from the screen. Toggle it per session with /aloud. Installs its own binary on first use, and the voice (about 400 MB) when you first turn it on.",
       "category": "productivity"
+    },
+    {
+      "name": "drac",
+      "source": "./plugins/drac",
+      "description": "Write Drac, the typed language that compiles to PHP 8.3+: a skill with the language and its PHP equivalents, and tools to check, compile, run, format and declare PHP libraries. Installs its own binary on first use.",
+      "version": "0.1.0",
+      "category": "development"
     }
   ]
 }

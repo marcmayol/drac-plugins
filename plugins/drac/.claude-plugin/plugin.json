@@ -1,0 +1,12 @@
+{
+  "name": "drac",
+  "displayName": "Drac",
+  "version": "0.1.0",
+  "description": "Write Drac, the typed language that compiles to PHP 8.3+: a skill with the language and its PHP equivalents, and tools to check, compile, run, format and declare PHP libraries. Installing the plugin is all: it downloads the drac binary on first use.",
+  "author": {
+    "name": "Marc Mayol",
+    "url": "https://github.com/marcmayol"
+  },
+  "license": "MIT",
+  "keywords": ["drac", "php", "language", "compiler", "mod"]
+}
