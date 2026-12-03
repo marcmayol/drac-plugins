@@ -74,6 +74,18 @@ fn largo2(s: ?string): int = strlen(s ?? "")
 
 `?.` lee un campo o llama a un método solo si el valor no es `null`: `u?.email`.
 
+Muchas funciones de PHP devuelven `T | false` (`strpos`, `fopen`, `PDO.query`…). `false` es un tipo, y `!= false` lo quita, igual que `!= null`:
+
+```drac
+fn primera(texto: string): int
+    const p = strpos(texto, ",")
+    if p == false
+        return -1
+    return p                  # aquí p ya es int
+```
+
+`/` siempre da `float` (`4 / 2` es `2.0`). `<` y `>` entre dos `string` comparan como texto (`"10" < "9"` es verdadero). El PHP generado lleva `declare(strict_types=1)`: un valor `mixed` que no es del tipo del parámetro da `TypeError`; no se convierte.
+
 Las funciones de PHP se llaman tal cual (`strlen`, `explode`, `array_map`, `intval`…). Drac conoce los tipos de las más comunes; las demás devuelven `mixed`.
 
 ## Clases
@@ -238,6 +250,7 @@ fn caja(...n: int): Caja
 - `tipos/Tienda/Util.d.drac` declara `Tienda\Util`. `tipos/global.d.drac`, las funciones y clases globales, que se usan sin import.
 - No lleva cabecera ni cuerpos. Admite `...args` como último parámetro.
 - Los enums de PHP se declaran con sus casos y, si son respaldados, con el tipo de valor: `enum Talla: string` y debajo `S`, `M`, `L`. Se usan como los de Drac (`Talla.M`, `match`) y además tienen `t.name`, `t.value`, `Talla.from(x)`, `Talla.tryFrom(x)` y `Talla.cases()`.
+- Las constantes de clase se declaran con `const NOMBRE: tipo` y las propiedades públicas con `var nombre: tipo`, dentro de la clase. Se usan como `PDO.FETCH_ASSOC` y `e.code`.
 - Lo que una clase declarada no tiene en la declaración es `mixed`, no un error.
 - No las escribas a mano si puedes generarlas: la herramienta `declarar` (o `drac declarar 'Vendor\Paquete\'`) las saca con la Reflection de PHP y conserva los retoques.
 
