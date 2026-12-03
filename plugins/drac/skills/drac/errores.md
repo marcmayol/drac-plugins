@@ -35,6 +35,8 @@ Cada diagnóstico lleva su código, la línea y la columna, y casi siempre una s
 | E0037 | falta `}` en la interpolación |  |
 | E0038 | sobra … en la interpolación | dentro de `…` va una sola expresión |
 | E0039 | solo los enums de PHP declarados en un `.d.drac` llevan tipo de valor; los casos de un enum de PHP no llevan datos | en Drac, los datos van en las variantes: `Circulo(radio: float)` |
+| E0040 | demasiado anidado (más de 64 niveles) | saca partes a variables o funciones |
+| E0041 | `\…` no es un escape de Drac | los escapes son `\n`, `\t`, `\r`, `\0`, `\\`, `\"`, `\{` y `\}` |
 
 ## Nombres y declaraciones
 
@@ -44,7 +46,7 @@ Cada diagnóstico lleva su código, la línea y la columna, y casi siempre una s
 | E0101 | la variable `…` no está declarada | declárala con `var` o `const` |
 | E0102 | `…` ya existe en la clase `…` |  |
 | E0103 | ya existe una variable `…` en esta función | ponle otro nombre: en PHP sería la misma variable |
-| E0104 | `…` no puede ser el nombre de una variable |  |
+| E0104 | `…` no puede ser el nombre de una variable (o de una función o clase) | `this`, `_`, las superglobales de PHP (`_SESSION`, `GLOBALS`…), los nombres que empiezan por `__` y las palabras reservadas de PHP (`list`, `Int`…) no valen: ponle otro nombre |
 | E0105 | `…` es constante y no se puede cambiar |  |
 | E0106 | `…` es una clase `readonly`: sus campos no se pueden cambiar | crea un objeto nuevo con los valores cambiados |
 | E0107 | aquí no se puede asignar | se asigna a variables, campos (`u.nombre`) o posiciones (`lista[0]`) |
@@ -86,6 +88,7 @@ Cada diagnóstico lleva su código, la línea y la columna, y casi siempre una s
 | E0223 | `…` no tiene el campo `…` |  |
 | E0224 | los campos de un enum se leen con `match` | `match valor` y un caso por variante: `Circulo(r): …` |
 | E0225 | un valor `…` no tiene campos |  |
+| E0226 | la clase `…` no tiene la constante `…` | comprueba el nombre en su `.d.drac` (`const NOMBRE: tipo`) |
 | E0230 | … recibe … argumento(s), y aquí hay … |  |
 | E0231 | `…` es una clase | créala con `new …(…)` |
 | E0232 | la función `…` no existe |  |
@@ -105,6 +108,8 @@ Cada diagnóstico lleva su código, la línea y la columna, y casi siempre una s
 | E0254 | el caso `…` está repetido |  |
 | E0255 | `…` tiene … campo(s), y aquí hay … |  |
 | E0256 | el `match` no cubre todos los casos: falta … | añade los casos que faltan, o `_: …` para el resto |
+| E0257 | el número es demasiado grande para un `float` |  |
+| E0258 | `extract`, `unserialize` sin opciones o `parse_str` con un argumento | `extract` cambia variables a escondidas (hasta los `const`): lee el diccionario; para `unserialize`, usa `json_decode` o pasa `["allowed_classes": false]` |
 
 ## Result y `?`
 
@@ -122,3 +127,9 @@ Cada diagnóstico lleva su código, la línea y la columna, y casi siempre una s
 | E0400 | importación circular de `…` | saca lo que comparten los dos módulos a un tercero |
 | E0401 | el módulo `…` no tiene `…` | comprueba el nombre, o que no sea `private` |
 | E0402 | `…` es privado en `…` | quita `private` en el módulo de origen para poder importarlo |
+
+## Proyecto
+
+| Código | Mensaje | Cómo se arregla |
+| --- | --- | --- |
+| E0500 | el namespace `…` no es válido en PHP | usa solo letras, cifras y `_` en el `namespace` de `drac.toml` y en los nombres de las carpetas |

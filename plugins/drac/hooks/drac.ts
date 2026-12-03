@@ -42,7 +42,9 @@ async function instalarSiFalta($: any): Promise<Listo | undefined> {
 
     const elegido = (await $.env.get('DRAC_BIN')) ?? undefined
     if (elegido !== undefined) return { drac: elegido }
-    for (const c of [propio, 'drac']) {
+    // En Windows no se prueba un `drac` suelto: se buscaría también en la carpeta actual,
+    // y un drac.exe metido en el repositorio que se abre se ejecutaría.
+    for (const c of windows ? [propio] : [propio, 'drac']) {
       if (noMasViejo(await versionDe($, c), version)) return { drac: c }
     }
     $.ui.toast(`Drac: instalando drac ${version}…`)
@@ -106,7 +108,7 @@ async function instalar($: any, version: string, windows: boolean, carpeta: stri
     .find((p: string[]) => p[1] === paquete)?.[0]
   if (esperado === undefined) throw new Error(`${paquete} no está en SHA256SUMS`)
 
-  if (windows) await $.process.run(['cmd', '/c', 'mkdir', carpeta.replaceAll('/', '\\')])
+  if (windows) await ps($, `New-Item -ItemType Directory -Force -Path ${ruta(carpeta)} | Out-Null`)
   else await $.process.run(['mkdir', '-p', carpeta])
   const fichero = `${carpeta}/${paquete}`
   await descargar($, `${base}/${paquete}`, fichero, windows)
@@ -134,10 +136,9 @@ async function descargar($: any, url: string, fichero: string, windows: boolean)
   const intentos: string[][] = [['curl', '-fsSL', '--retry', '2', ...limites, '-o', parte, url]]
   if (windows) {
     intentos.push(['curl', '-fsSL', '--retry', '2', ...limites, '--ssl-revoke-best-effort', '-o', parte, url])
-    const ps = parte.replaceAll('/', '\\').replaceAll("'", "''")
     intentos.push([
       'powershell', '-NoProfile', '-NonInteractive', '-Command',
-      `$ProgressPreference='SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -TimeoutSec 290 -Uri '${url.replaceAll("'", "''")}' -OutFile '${ps}'`,
+      `$ProgressPreference='SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -TimeoutSec 290 -Uri ${comillas(url)} -OutFile ${ruta(parte)}`,
     ])
   }
   let error = ''
@@ -146,7 +147,7 @@ async function descargar($: any, url: string, fichero: string, windows: boolean)
       const r = await $.process.run(cmd, { timeoutMs: 300_000 })
       if (r.exitCode === 0) {
         const mover = windows
-          ? await $.process.run(['cmd', '/c', 'move', '/y', parte.replaceAll('/', '\\'), fichero.replaceAll('/', '\\')])
+          ? await ps($, `Move-Item -Force -LiteralPath ${ruta(parte)} -Destination ${ruta(fichero)}`)
           : await $.process.run(['mv', '-f', parte, fichero])
         if (mover.exitCode === 0) return
         error = `no se puede renombrar la descarga: ${(mover.stderr || mover.stdout || '').trim()}`
@@ -159,6 +160,21 @@ async function descargar($: any, url: string, fichero: string, windows: boolean)
     await borrar($, parte, windows)
   }
   throw new Error(`no se puede descargar ${url.split('/').pop()}: ${error.slice(0, 300)}`)
+}
+
+// Una ruta de Windows como cadena literal de PowerShell. Nada de `cmd /c`: con un `&` en
+// la ruta (un nombre de usuario lo admite) cmd partiría la orden en dos. PowerShell acepta
+// también las comillas tipográficas como comillas simples: se doblan todas.
+function comillas(texto: string): string {
+  return `'${texto.replace(/['\u2018\u2019\u201a\u201b]/g, c => c + c)}'`
+}
+
+function ruta(p: string): string {
+  return comillas(p.replaceAll('/', '\\'))
+}
+
+function ps($: any, orden: string): Promise<any> {
+  return $.process.run(['powershell', '-NoProfile', '-NonInteractive', '-Command', orden])
 }
 
 declare function setTimeout(f: () => void, ms: number): unknown
@@ -195,7 +211,7 @@ async function sha256($: any, fichero: string, windows: boolean): Promise<string
 
 async function borrar($: any, fichero: string, windows: boolean): Promise<void> {
   try {
-    if (windows) await $.process.run(['cmd', '/c', 'del', '/q', fichero.replaceAll('/', '\\')])
+    if (windows) await ps($, `Remove-Item -Force -ErrorAction SilentlyContinue -LiteralPath ${ruta(fichero)}`)
     else await $.process.run(['rm', '-f', fichero])
   } catch {
     // Un paquete que se queda no molesta.
