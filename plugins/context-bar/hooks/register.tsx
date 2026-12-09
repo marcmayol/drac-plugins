@@ -8,6 +8,9 @@ const fill = atom({ plugin: 'context-bar', key: 'fill' } as const, null as Fill,
 // A resume, a rewind or a compaction changes the fill without a measurement:
 // the plain $.session.usage() is free, so it is read again this often.
 const SYNC_MS = 3000
+// The limit is read again this many syncs later (a minute) even with the same
+// model, as a settings change can move it.
+const RECOUNT_SYNCS = 20
 const CELLS = 12
 const SEPARATOR = ' · '
 // The terminal footer: padding at each end, the mode label at the left and the
@@ -17,9 +20,16 @@ const FOOTER_GAP = 2
 const MODE_LABEL = 20
 
 let shown: Fill = null
-// Where auto-compact runs (% of the window) and the window it was read for.
+// The window Claude Code measures and compacts against (/context's
+// `rawMaxTokens`): the model's limit, or a smaller compaction window set by the
+// account, the settings or CLAUDE_CODE_AUTO_COMPACT_WINDOW. It can differ from
+// the status line's `context.window`, so the bar is drawn against this one.
+let limit = 0
+// Where auto-compact runs, in % of `limit`.
 let compactAt: number | undefined
-let thresholdWindow = 0
+// The model and status-line window `limit` was read for, and syncs since.
+let countedFor = ''
+let syncsSinceCount = 0
 let isCounting = false
 let hintWidth = 0
 let timer: Timer | undefined
@@ -47,14 +57,16 @@ function roomOf (e: { surface: string; viewport?: RenderViewport }) {
 
 /** Writes the fill when it differs from the one drawn (an equal write would redraw for nothing). */
 async function show ($: EngineInterface, next: Fill) {
-  if (shown?.percent === next?.percent && shown?.isEstimate === next?.isEstimate && shown?.compactAt === next?.compactAt) return
+  if (shown?.percent === next?.percent && shown?.isEstimate === next?.isEstimate &&
+    shown?.compactAt === next?.compactAt && shown?.window === next?.window) return
   shown = next
   await update($, fill, () => next)
 }
 
 /**
- * Counts the window as /context does, estimating locally (`summary`): where
- * auto-compact runs, and, while the engine has no figure, the fill itself.
+ * Counts the window as /context does, estimating locally (`summary`): the limit
+ * Claude Code puts on the window for the model in use, where auto-compact runs,
+ * and, while the engine has no figure, the fill itself (in % of that limit).
  */
 async function count ($: EngineInterface) {
   if (isCounting) return undefined
@@ -62,21 +74,47 @@ async function count ($: EngineInterface) {
   try {
     const { context } = await $.session.usage({ breakdown: 'summary' })
     const b = context.breakdown
-    thresholdWindow = context.window
-    compactAt = b?.isAutoCompactEnabled && b.autoCompactThreshold && context.window > 0
-      ? (b.autoCompactThreshold / context.window) * 100
+    limit = b?.rawMaxTokens && b.rawMaxTokens > 0 ? b.rawMaxTokens : context.window
+    compactAt = b?.isAutoCompactEnabled && b.autoCompactThreshold && limit > 0
+      ? (b.autoCompactThreshold / limit) * 100
       : undefined
-    return b && context.window > 0 ? (b.totalTokens / context.window) * 100 : undefined
+    return b && limit > 0 ? (b.totalTokens / limit) * 100 : undefined
   } finally {
     isCounting = false
   }
 }
 
-/** Takes the engine's figure; while it has none (a fresh, resumed or compacted window), shows the local count with `~`. */
+/**
+ * Takes the engine's figure, against the limit; while it has none (a fresh,
+ * resumed or compacted window), shows the local count with `~`. The limit is
+ * read again when the model or the window changes, and once a minute.
+ */
 async function sync ($: EngineInterface, context: SessionContextUsage) {
-  const estimate = context.window !== thresholdWindow || context.percent === undefined ? await count($) : undefined
-  if (context.percent !== undefined) return show($, { percent: context.percent, isEstimate: false, compactAt })
-  if (estimate !== undefined) return show($, { percent: estimate, isEstimate: true, compactAt })
+  const model = await $.session.model().catch(() => '')
+  const key = `${model}|${context.window}`
+  const hasFigure = context.tokens !== undefined || context.percent !== undefined
+  let estimate: number | undefined
+  if (key !== countedFor || !hasFigure || ++syncsSinceCount >= RECOUNT_SYNCS || limit <= 0) {
+    estimate = await count($)
+    if (limit > 0) {
+      countedFor = key
+      syncsSinceCount = 0
+    }
+  }
+  if (limit <= 0) return
+  const percent = context.tokens !== undefined
+    ? (context.tokens / limit) * 100
+    : context.percent !== undefined
+      ? (context.percent * context.window) / limit
+      : undefined
+  if (percent !== undefined) return show($, { percent, isEstimate: false, compactAt, window: limit })
+  if (estimate !== undefined) return show($, { percent: estimate, isEstimate: true, compactAt, window: limit })
+}
+
+/** 400000 → 400k, 1000000 → 1M, 1500000 → 1.5M. */
+function tokensLabel (n: number) {
+  if (n >= 1_000_000) return `${Math.round(n / 100_000) / 10}M`
+  return `${Math.round(n / 1000)}k`
 }
 
 export const register: Register = (on, options) => {
@@ -88,8 +126,10 @@ export const register: Register = (on, options) => {
     return left <= dangerPoints ? 'error' : left <= warnPoints ? 'warning' : 'success'
   }
   shown = null
+  limit = 0
   compactAt = undefined
-  thresholdWindow = 0
+  countedFor = ''
+  syncsSinceCount = 0
   isCounting = false
   timer?.cancel()
   timer = undefined
@@ -97,7 +137,7 @@ export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
     timer?.cancel()
     shown = null
-    thresholdWindow = 0
+    countedFor = ''
     await update($, fill, () => null)
     // The count runs off the start, which it would otherwise hold up.
     $.clock.after(0, () => { void $.session.usage().then(u => sync($, u.context)).catch(() => {}) })
@@ -128,7 +168,9 @@ export const register: Register = (on, options) => {
     const room = roomOf(e) - (hasBeneath ? widthOfNode(beneath, e.props.modes) + SEPARATOR.length : 0)
 
     const used = `${f.isEstimate ? '~' : ''}${Math.round(f.percent)}%`
-    const compact = f.compactAt !== undefined ? `${SEPARATOR}compact ${Math.round(f.compactAt)}%` : ''
+    const compact = f.compactAt !== undefined
+      ? `${SEPARATOR}compact ${Math.round(f.compactAt)}% of ${tokensLabel(f.window)}`
+      : `${SEPARATOR}${tokensLabel(f.window)}`
     const label = 'ctx '
     const fit = [
       { hasBar: true, hasCompact: true, width: widthOf(label + used + compact) + CELLS + 1 },
